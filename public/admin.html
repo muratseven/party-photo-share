@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin — Party Photos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       #FFFCF4;
+      --surface:  #FFFFFF;
+      --border:   #E8D8DA;
+      --primary:  #751625;
+      --primary-h:#5E1020;
+      --text:     #1C0810;
+      --muted:    #9A7980;
+      --error:    #B91C1C;
+      --radius:   6px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-left h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.9rem;
+      font-weight: 400;
+      color: var(--text);
+    }
+    .header-left p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .secret-input {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: monospace;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      width: 200px;
+      transition: border-color 0.15s;
+    }
+    .secret-input:focus { border-color: var(--primary); }
+    .load-btn {
+      padding: 8px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .load-btn:hover { background: var(--primary-h); }
+
+    /* STATUS */
+    .status-bar {
+      padding: 10px 24px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-bar.visible { display: flex; }
+    .status-bar.error   { color: var(--error); background: #FEF2F2; border-bottom: 1px solid #FECACA; }
+    .status-bar.success { color: #166534;      background: #F0FDF4; border-bottom: 1px solid #BBF7D0; }
+    .status-bar.info    { color: var(--muted);  border-bottom: 1px solid var(--border); }
+
+    /* TOOLBAR */
+    .toolbar {
+      max-width: 1100px;
+      margin: 24px auto 12px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .photo-count {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* GRID */
+    .grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 0 16px 60px;
+    }
+    @media (min-width: 480px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+    @media (min-width: 900px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+    }
+    .card-meta {
+      padding: 7px 9px 9px;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+    }
+    .card-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      background: rgba(185,28,28,0.85);
+      backdrop-filter: blur(4px);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .delete-btn:hover  { background: rgba(127,0,0,0.95); }
+    .delete-btn:active { transform: scale(0.92); }
+
+    /* EMPTY / LOADING */
+    .placeholder {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 26px; height: 26px;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* CONFIRM OVERLAY */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,4,6,0.6);
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .overlay.open { display: flex; }
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 24px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .confirm-box h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .confirm-box p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .confirm-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s;
+    }
+    .btn-cancel {
+      background: var(--bg);
+      border: 1px solid var(--border) !important;
+      color: var(--text);
+    }
+    .btn-cancel:hover { background: var(--border); }
+    .btn-delete {
+      background: var(--error);
+      color: #fff;
+    }
+    .btn-delete:hover { background: #991b1b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Party Photos</h1>
+    <p>Admin Paneli</p>
+  </div>
+  <div class="header-right">
+    <input
+      class="secret-input"
+      id="secretInput"
+      type="password"
+      placeholder="Admin şifresi"
+      onkeydown="if(event.key==='Enter') loadPhotos()"
+    >
+    <button class="load-btn" onclick="loadPhotos()">Giriş</button>
+  </div>
+</header>
+
+<div class="status-bar" id="statusBar"></div>
+
+<div class="toolbar" id="toolbar" style="display:none">
+  <h2>Fotoğraflar</h2>
+  <span class="photo-count" id="photoCount">—</span>
+</div>
+
+<div class="grid" id="grid">
+  <div class="placeholder">
+    <p>Şifreyi girin ve <strong>Giriş</strong>'e tıklayın.</p>
+  </div>
+</div>
+
+<!-- Confirm overlay -->
+<div class="overlay" id="overlay">
+  <div class="confirm-box">
+    <h3>Fotoğrafı sil</h3>
+    <p>Bu fotoğraf kalıcı olarak silinecek. Emin misiniz?</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">İptal</button>
+      <button class="btn-delete" id="confirmDeleteBtn">Sil</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_PATH = '';
+  let photos = [];
+  let pendingDeleteId = null;
+
+  function getSecret() {
+    return document.getElementById('secretInput').value.trim();
+  }
+
+  async function loadPhotos() {
+    const secret = getSecret();
+    if (!secret) { showStatus('Şifre boş olamaz.', 'error'); return; }
+
+    showStatus('Doğrulanıyor…', 'info');
+    document.getElementById('grid').innerHTML = '<div class="placeholder"><div class="spinner"></div><p>Yükleniyor…</p></div>';
+
+    try {
+      // Önce şifreyi doğrula
+      const verify = await fetch(`${BASE_PATH}/api/admin/verify`, {
+        headers: { 'x-admin-secret': secret }
+      });
+      if (verify.status === 403) {
+        showStatus('Şifre hatalı.', 'error');
+        document.getElementById('grid').innerHTML = '<div class="placeholder"><p>Erişim reddedildi.</p></div>';
+        return;
+      }
+      if (!verify.ok) throw new Error();
+
+      // Şifre doğru, fotoğrafları yükle
+      const res = await fetch(`${BASE_PATH}/api/photos?since=0`);
+      if (!res.ok) throw new Error();
+      photos = await res.json();
+
+      hideStatus();
+      renderGrid();
+      document.getElementById('toolbar').style.display = 'flex';
+    } catch {
+      showStatus('Bağlantı hatası.', 'error');
+      document.getElementById('grid').innerHTML = '<div class="placeholder"><p>Yükleme başarısız.</p></div>';
+    }
+  }
+
+  function renderGrid() {
+    const g = document.getElementById('grid');
+    document.getElementById('photoCount').textContent = `${photos.length} fotoğraf`;
+
+    if (!photos.length) {
+      g.innerHTML = '<div class="placeholder"><p>Hiç fotoğraf yok.</p></div>';
+      return;
+    }
+
+    g.innerHTML = photos.map(p => `
+      <div class="card" id="card-${p.id}">
+        <img src="${p.thumb_url}" alt=""
+             onerror="this.src='${p.url}'" loading="lazy">
+        <div class="card-meta">
+          ${p.description ? `<p class="card-desc">${escHtml(p.description)}</p>` : ''}
+          <p class="card-time">${formatTime(p.created_at)}</p>
+        </div>
+        <button class="delete-btn" onclick="askDelete('${p.public_id.replace(/'/g, "\\'")}')" title="Sil">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+            <path d="M10 11v6M14 11v6"/>
+            <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+          </svg>
+        </button>
+      </div>`).join('');
+  }
+
+  function askDelete(id) {
+    pendingDeleteId = id;
+    document.getElementById('overlay').classList.add('open');
+    document.getElementById('confirmDeleteBtn').onclick = confirmDelete;
+  }
+
+  function closeConfirm() {
+    pendingDeleteId = null;
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  async function confirmDelete() {
+    if (!pendingDeleteId) return;
+    const publicId = pendingDeleteId;
+    const numId    = photos.find(p => p.public_id === publicId)?.id;
+    closeConfirm();
+
+    const secret = getSecret();
+    try {
+      const res = await fetch(`${BASE_PATH}/api/photos/${encodeURIComponent(publicId)}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-secret': secret }
+      });
+
+      if (res.status === 403) { showStatus('Şifre hatalı.', 'error'); return; }
+      if (!res.ok) throw new Error();
+
+      photos = photos.filter(p => p.public_id !== publicId);
+      document.getElementById(`card-${numId}`)?.remove();
+      document.getElementById('photoCount').textContent = `${photos.length} fotoğraf`;
+      showStatus('Fotoğraf silindi.', 'success');
+      setTimeout(hideStatus, 3000);
+    } catch {
+      showStatus('Silme işlemi başarısız.', 'error');
+    }
+  }
+
+  function showStatus(msg, type) {
+    const el = document.getElementById('statusBar');
+    el.textContent = msg;
+    el.className = `status-bar visible ${type}`;
+  }
+  function hideStatus() {
+    document.getElementById('statusBar').className = 'status-bar';
+  }
+
+  document.getElementById('overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('overlay')) closeConfirm();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeConfirm();
+  });
+
+  function formatTime(dt) {
+    return new Date(dt + (dt.endsWith('Z') ? '' : 'Z'))
+      .toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+</script>
+</body>
+</html>
