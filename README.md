@@ -29,6 +29,10 @@ No credentials are hardcoded anywhere in this repository — everything is read 
    - `ADMIN_SECRET` — any secret string of your choice; it protects `/admin`.
 2. Never commit `.env` — it's already listed in `.gitignore`.
 
+## QR code for guests
+
+Once deployed on Vercel, turn the site's URL into a QR code (any free QR generator works) and print it on a table card or sign. Guests scan it with their phone camera and land straight on the upload page — no app, no typing a URL.
+
 ## Tech stack
 
 Node.js, Express, Cloudinary (storage + image delivery). Deployed on [Vercel](https://vercel.com).

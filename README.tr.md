@@ -29,6 +29,10 @@ Bu repoda hiçbir yerde hardcoded bir credential yok — her şey çalışma zam
    - `ADMIN_SECRET` — kendi belirleyeceğin herhangi bir gizli metin; `/admin` sayfasını korur.
 2. `.env` dosyasını asla commit'leme — zaten `.gitignore` içinde tanımlı.
 
+## Misafirler için QR kod
+
+Vercel'e deploy ettikten sonra sitenin linkini bir QR koda çevirip (herhangi bir ücretsiz QR üretici yeterli) masa kartına veya tabelaya bastırabilirsin. Misafirler telefon kamerasıyla okuttuğunda doğrudan yükleme sayfasına düşer — uygulama indirmeye, link yazmaya gerek kalmaz.
+
 ## Teknoloji
 
 Node.js, Express, Cloudinary (depolama + görsel teslimatı). [Vercel](https://vercel.com) üzerinde yayında.
